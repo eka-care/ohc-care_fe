@@ -1,10 +1,11 @@
 import { useState } from "react";
 
 import { config } from "@/config";
-import { createPublicKey } from "@/crypto";
+import { saveHandoffKey } from "@/crypto";
 import { encounterClassLabel, isActiveEncounter } from "@/encounter";
 import { buildHandoffUrl } from "@/handoff";
 import { HfrIdState, useFacilityHfrId } from "@/hooks/useFacilityHfrId";
+import { useHandoffKey } from "@/hooks/useHandoffKey";
 import { LANGUAGES, TEMPLATES } from "@/scribeOptions";
 import { strings } from "@/strings";
 import { Encounter } from "@/types";
@@ -20,27 +21,25 @@ const HFR_ID_MESSAGES: Partial<Record<HfrIdState["status"], string>> = {
   failed: strings.hfrIdLoadFailed,
 };
 
+const START_CLASS =
+  "rounded-md bg-primary-700 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50";
+
 const SELECT_CLASS =
   "min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm";
 
 export default function VaartaWidget({ encounter }: Props) {
   const [language, setLanguage] = useState(LANGUAGES[0].code);
   const [template, setTemplate] = useState(TEMPLATES[0].id);
-  const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const hfr = useFacilityHfrId(encounter.facility.id);
+  const handoffKey = useHandoffKey();
 
   if (!isActiveEncounter(encounter.status)) return null;
 
-  // Same tab: Vaarta sends this tab back to callback_url on publish, so the doctor ends where they began.
-  const start = async () => {
-    if (hfr.status !== "ready") return;
-    setStarting(true);
-    setError("");
-    try {
-      const publicKey = await createPublicKey();
-      window.location.assign(
-        buildHandoffUrl(config.vaartaUrl, {
+  const key = handoffKey.state.status === "ready" ? handoffKey.state.key : null;
+  const handoffUrl =
+    hfr.status === "ready" && key
+      ? buildHandoffUrl(config.vaartaUrl, {
           encounterId: encounter.id,
           hfrId: hfr.hfrId,
           title: `${encounter.patient.name} · ${encounterClassLabel(encounter.encounter_class)}`,
@@ -53,14 +52,20 @@ export default function VaartaWidget({ encounter }: Props) {
           languageHint: language,
           templates: template,
           callbackUrl: `${window.location.origin}/facility/${encounter.facility.id}/patient/${encounter.patient.id}/encounter/${encounter.id}/vaarta/return`,
-          publicKey,
-        }),
-      );
-    } catch (err) {
-      console.error("start vaarta handoff", err);
-      setError(strings.handoffFailed);
-      setStarting(false);
-    }
+          publicKey: key.publicKey,
+        })
+      : null;
+
+  // The link opens the new tab itself; the private key is saved alongside, long before Vaarta returns a note.
+  const start = () => {
+    if (!key) return;
+    setError("");
+    saveHandoffKey(key)
+      .catch((err) => {
+        console.error("save handoff key", err);
+        setError(strings.handoffFailed);
+      })
+      .finally(handoffKey.renew);
   };
 
   return (
@@ -100,19 +105,29 @@ export default function VaartaWidget({ encounter }: Props) {
                 ))}
               </select>
             </label>
-            <button
-              type="button"
-              disabled={starting || hfr.status !== "ready"}
-              className="rounded-md bg-primary-700 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-              onClick={start}
-            >
-              {strings.start}
-            </button>
+            {handoffUrl ? (
+              <a
+                href={handoffUrl}
+                target="_blank"
+                rel="noopener"
+                className={START_CLASS}
+                onClick={start}
+              >
+                {strings.start}
+              </a>
+            ) : (
+              <button type="button" disabled className={START_CLASS}>
+                {strings.start}
+              </button>
+            )}
           </div>
           {HFR_ID_MESSAGES[hfr.status] && (
             <p className="text-sm text-amber-700">
               {HFR_ID_MESSAGES[hfr.status]}
             </p>
+          )}
+          {handoffKey.state.status === "failed" && (
+            <p className="text-sm text-red-600">{strings.handoffFailed}</p>
           )}
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>

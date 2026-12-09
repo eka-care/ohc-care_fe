@@ -23,19 +23,23 @@ const params = {
 };
 
 describe("buildHandoffUrl", () => {
-  it("opens the scribe's embed redirect with every handoff param", () => {
+  it("puts every handoff param after # and none in the query", () => {
     const url = new URL(buildHandoffUrl(`${SCRIBE}/`, params));
     assert.equal(url.origin + url.pathname, `${SCRIBE}/embed`);
-    assert.deepEqual(Object.fromEntries(url.searchParams), {
-      callback_url: params.callbackUrl,
-      title: params.title,
-      attendees: params.attendees,
-      language_hint: "en,hi",
-      templates: "tmpl-1",
-      encounter_id: "enc-1",
-      hfr_id: "IN2410013685",
-      public_key: params.publicKey,
-    });
+    assert.equal(url.search, "");
+    assert.deepEqual(
+      Object.fromEntries(new URLSearchParams(url.hash.slice(1))),
+      {
+        callback_url: params.callbackUrl,
+        title: params.title,
+        attendees: params.attendees,
+        language_hint: "en,hi",
+        templates: "tmpl-1",
+        encounter_id: "enc-1",
+        hfr_id: "IN2410013685",
+        public_key: params.publicKey,
+      },
+    );
   });
 });
 
