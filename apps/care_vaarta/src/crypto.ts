@@ -4,8 +4,14 @@ import { getKey, putKey } from "@/keyStore";
 
 export class KeyMissingError extends Error {}
 
+export interface HandoffKey {
+  kid: string;
+  privateKey: CryptoKey;
+  publicKey: string;
+}
+
 // A fresh key per handoff; the private half is non-extractable and never leaves this browser.
-export async function createPublicKey(): Promise<string> {
+export async function createHandoffKey(): Promise<HandoffKey> {
   const { publicKey, privateKey } = await crypto.subtle.generateKey(
     {
       name: "RSA-OAEP",
@@ -17,10 +23,12 @@ export async function createPublicKey(): Promise<string> {
     ["encrypt", "decrypt"],
   );
   const kid = crypto.randomUUID();
-  await putKey(kid, privateKey);
   const { kty, n, e } = await crypto.subtle.exportKey("jwk", publicKey);
-  return JSON.stringify({ kty, n, e, kid });
+  return { kid, privateKey, publicKey: JSON.stringify({ kty, n, e, kid }) };
 }
+
+export const saveHandoffKey = (key: HandoffKey) =>
+  putKey(key.kid, key.privateKey);
 
 export interface ScribeNote {
   bundle: unknown;

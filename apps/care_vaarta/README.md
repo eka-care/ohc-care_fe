@@ -4,7 +4,7 @@ A [CARE](https://github.com/ohcnetwork/care_fe) app that sends an encounter to a
 
 ## What it adds to CARE
 
-- **A Vaarta scribe widget** at the top of the encounter overview (`EncounterOverviewTop` slot), on active encounters. The doctor picks a language and template and starts; the app makes a fresh RSA key pair in the browser and sends the same tab to the scribe's `/embed` redirect with the public key and a `callback_url`. On publish the scribe sends that tab back.
+- **A Vaarta scribe widget** at the top of the encounter overview (`EncounterOverviewTop` slot), on active encounters. The doctor picks a language and template and starts; the app makes a fresh RSA key pair in the browser and opens the scribe's `/embed` redirect in a new tab, keeping the CARE tab open, with the public key and a `callback_url`, all after `#` so a CARE on localhost passes the NHA firewall, which rejects localhost URLs in a query string. On publish the scribe sends that new tab back to CARE.
 - **`/facility/:facilityId/patient/:patientId/encounter/:encounterId/vaarta/return`**, the `callback_url`. When the doctor publishes, the scribe opens it with a `doc_url` per note. The page:
   1. keeps the `doc_url`s and `session_id` in `sessionStorage`, so a reload or a retry can file them again;
   2. fetches each `doc_url` (only from the scribe's origin) and decrypts it with the private key kept in IndexedDB;

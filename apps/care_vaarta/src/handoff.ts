@@ -23,9 +23,10 @@ export interface HandoffParams {
 }
 
 // encounter_id is not session_id: session_id pins the scribe's own session id.
+// Params go after # so a localhost callback_url never reaches the NHA WAF, which rejects it.
 export function buildHandoffUrl(baseUrl: string, p: HandoffParams): string {
   const url = new URL("embed", baseUrl);
-  url.search = new URLSearchParams({
+  url.hash = new URLSearchParams({
     callback_url: p.callbackUrl,
     title: p.title,
     attendees: p.attendees,
