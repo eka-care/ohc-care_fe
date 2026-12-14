@@ -33,3 +33,14 @@ export function parseCareApp(app: string) {
     package: module,
   };
 }
+
+/** Where a plug's own files, such as locale/en.json, are served from. */
+export function pluginBaseUrl(remoteEntryUrl: string) {
+  if (remoteEntryUrl.startsWith("/")) {
+    return remoteEntryUrl.split("/assets/")[0];
+  }
+
+  return URL.canParse(remoteEntryUrl)
+    ? new URL(remoteEntryUrl).origin
+    : undefined;
+}

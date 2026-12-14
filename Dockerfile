@@ -32,7 +32,7 @@ WORKDIR /plugs/care_vaarta
 
 COPY apps/care_vaarta ./
 
-RUN npm ci --ignore-scripts && npm run build
+RUN npm ci --ignore-scripts && npm run build -- --base=/plugs/care_vaarta/
 
 WORKDIR /plugs/care_abdm
 

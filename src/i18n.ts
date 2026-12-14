@@ -1,5 +1,6 @@
 import { PlugConfig } from "@/types/plugConfig";
 import plugConfigApi from "@/types/plugConfig/plugConfigApi";
+import { pluginBaseUrl } from "@/Utils/careApps";
 import { mergePlugConfigs } from "@/Utils/plugConfig";
 import { callApi } from "@/Utils/request/query";
 import careConfig from "@careConfig";
@@ -8,7 +9,6 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import HttpApi from "i18next-http-backend";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";
-import { z } from "zod";
 
 export const LANGUAGES = {
   en: "English",
@@ -36,15 +36,9 @@ const namespaceToUrl = (namespace: string) => {
     return pluginConfig.meta.localPath;
   }
 
-  if (
-    pluginConfig?.meta?.url &&
-    z.url().safeParse(pluginConfig.meta.url).success
-  ) {
-    const url = new URL(pluginConfig.meta.url);
-    return url.origin.toString();
-  }
-
-  return undefined;
+  return pluginConfig?.meta?.url
+    ? pluginBaseUrl(pluginConfig.meta.url)
+    : undefined;
 };
 
 const fetchOptions = { cache: "no-store" as RequestCache };
