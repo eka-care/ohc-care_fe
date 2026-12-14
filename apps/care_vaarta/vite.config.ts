@@ -15,7 +15,7 @@ export default defineConfig({
       name: "care_vaarta",
       filename: "remoteEntry.js",
       exposes: { "./manifest": "./src/manifest.tsx" },
-      shared: ["react", "react-dom"],
+      shared: ["react", "react-dom", "@tanstack/react-router"],
     }),
     react(),
   ],

@@ -2,7 +2,7 @@
   "name": "care_vaarta",
   "version": "0.1.0",
   "private": true,
-  "description": "CARE app that hands an encounter to a MedScribe Alliance scribe and files the FHIR note it returns through care_scribe",
+  "description": "CARE app that hands an encounter to a MedScribe Alliance scribe; care_scribe decrypts and files the FHIR note it returns",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -11,16 +11,14 @@
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
-  "dependencies": {
-    "jose": "^6.2.15",
-    "raviger": "^5.0.0-2"
-  },
   "peerDependencies": {
+    "@tanstack/react-router": "^1.170.46",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@originjs/vite-plugin-federation": "^1.4.1",
+    "@tanstack/react-router": "1.170.46",
     "@types/node": "^22.14.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

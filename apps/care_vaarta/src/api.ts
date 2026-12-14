@@ -1,5 +1,11 @@
 import { Facility } from "@/types";
 
+// care_scribe holds the private half; Vaarta encrypts the note to public_key and sends the doctor to callback_url.
+export interface HandoffResponse {
+  public_key: { kty: string; n: string; e: string; kid: string };
+  callback_url: string;
+}
+
 export class CareApiError extends Error {
   constructor(
     message: string,
@@ -28,12 +34,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const careApi = {
   getFacility: (facilityId: string) =>
     request<Facility>(`/api/v1/facility/${facilityId}/`),
-  fileScribeFhir: (
-    encounterId: string,
-    body: { bundle: unknown; session_id: string },
-  ) =>
-    request<unknown>(
-      `/api/care_scribe/encounters/${encounterId}/scribe/fhir/`,
-      { method: "POST", body: JSON.stringify(body) },
+  startHandoff: (encounterId: string) =>
+    request<HandoffResponse>(
+      `/api/care_scribe/encounters/${encounterId}/scribe/handoff/`,
+      { method: "POST" },
     ),
 };
