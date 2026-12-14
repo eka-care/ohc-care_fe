@@ -1,11 +1,10 @@
 import { useState } from "react";
 
 import { config } from "@/config";
-import { saveHandoffKey } from "@/crypto";
 import { encounterClassLabel, isActiveEncounter } from "@/encounter";
 import { buildHandoffUrl } from "@/handoff";
 import { HfrIdState, useFacilityHfrId } from "@/hooks/useFacilityHfrId";
-import { useHandoffKey } from "@/hooks/useHandoffKey";
+import { useHandoff } from "@/hooks/useHandoff";
 import { LANGUAGES, TEMPLATES } from "@/scribeOptions";
 import { strings } from "@/strings";
 import { Encounter } from "@/types";
@@ -30,15 +29,14 @@ const SELECT_CLASS =
 export default function VaartaWidget({ encounter }: Props) {
   const [language, setLanguage] = useState(LANGUAGES[0].code);
   const [template, setTemplate] = useState(TEMPLATES[0].id);
-  const [error, setError] = useState("");
   const hfr = useFacilityHfrId(encounter.facility.id);
-  const handoffKey = useHandoffKey();
+  const handoff = useHandoff(encounter.id);
 
   if (!isActiveEncounter(encounter.status)) return null;
 
-  const key = handoffKey.state.status === "ready" ? handoffKey.state.key : null;
+  const ready = handoff.state.status === "ready" ? handoff.state.handoff : null;
   const handoffUrl =
-    hfr.status === "ready" && key
+    hfr.status === "ready" && ready
       ? buildHandoffUrl(config.vaartaUrl, {
           encounterId: encounter.id,
           hfrId: hfr.hfrId,
@@ -51,21 +49,15 @@ export default function VaartaWidget({ encounter }: Props) {
           ].join(", "),
           languageHint: language,
           templates: template,
-          callbackUrl: `${window.location.origin}/facility/${encounter.facility.id}/patient/${encounter.patient.id}/encounter/${encounter.id}/vaarta/return`,
-          publicKey: key.publicKey,
+          callbackUrl: ready.callbackUrl,
+          publicKey: ready.publicKey,
         })
       : null;
 
-  // The link opens the new tab itself; the private key is saved alongside, long before Vaarta returns a note.
+  // The link opens the new tab itself; that handoff is now spent, so the next Start gets its own.
+  // Renewed on a later task so the link is not re-rendered before the browser follows it.
   const start = () => {
-    if (!key) return;
-    setError("");
-    saveHandoffKey(key)
-      .catch((err) => {
-        console.error("save handoff key", err);
-        setError(strings.handoffFailed);
-      })
-      .finally(handoffKey.renew);
+    setTimeout(handoff.renew, 0);
   };
 
   return (
@@ -126,10 +118,9 @@ export default function VaartaWidget({ encounter }: Props) {
               {HFR_ID_MESSAGES[hfr.status]}
             </p>
           )}
-          {handoffKey.state.status === "failed" && (
+          {handoff.state.status === "failed" && (
             <p className="text-sm text-red-600">{strings.handoffFailed}</p>
           )}
-          {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
       </div>
     </section>

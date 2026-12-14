@@ -10,16 +10,17 @@ export const strings = {
   hfrIdLoadFailed:
     "Couldn't check this facility's HFR ID. Reload to try again.",
   scribeRefused: "Vaarta didn't start the session.",
-  handoffFailed: "Couldn't start Vaarta. Try again.",
-  noDocUrl: "Vaarta didn't send a note to open.",
-  keyMissing:
-    "This browser can't open that Vaarta note. Start Vaarta again from this encounter and publish once more.",
-  backToEncounter: "Back to encounter",
-  filing: "Filing the note from Vaarta…",
+  handoffFailed: "Couldn't start Vaarta. Reload to try again.",
+  noDocUrl: "Vaarta didn't send a note to file.",
+  noteDownloadFailed:
+    "Couldn't download the note from Vaarta. Publish it again from Vaarta.",
+  noteUnreadable:
+    "This Vaarta note can't be opened here. Start Vaarta again from this encounter and publish once more.",
   noteRejected:
     "CARE couldn't read the note from Vaarta. Publish it again from Vaarta.",
   noPermission: "You don't have permission to add notes to this encounter.",
   filedElsewhere: "This note is already filed on another encounter.",
   filingFailed: "Couldn't file the note from Vaarta. Try again.",
-  retry: "Retry",
+  noError: "Nothing to show here.",
+  backToEncounter: "Back to encounter",
 };
