@@ -3,4 +3,5 @@ build
 .dockerignore
 Dockerfile
 .git
-apps
+apps/*/node_modules
+apps/*/dist
